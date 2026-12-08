@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { createIssueSchema, updateIssueSchema, listIssuesSchema } from '../validators/issue.validator.js';
+import { listIssues, createIssue, getIssue, updateIssue, deleteIssue } from '../controllers/issue.controller.js';
+const router = Router();
+router.use(requireAuth);
+router.route('/').get(validate(listIssuesSchema, 'query'), listIssues).post(validate(createIssueSchema), createIssue);
+router.route('/:id').get(getIssue).patch(validate(updateIssueSchema), updateIssue).delete(deleteIssue);
+export default router;

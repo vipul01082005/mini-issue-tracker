@@ -1,0 +1,23 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import authRoutes from './routes/auth.routes.js';
+import issueRoutes from './routes/issue.routes.js';
+import { notFound } from './middleware/notFound.middleware.js';
+import { errorHandler } from './middleware/error.middleware.js';
+
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(express.json({ limit: '10kb' }));
+app.use(cookieParser());
+if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
+app.get('/api/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
+app.use('/api/auth', authRoutes);
+app.use('/api/issues', issueRoutes);
+app.use(notFound);
+app.use(errorHandler);
+export default app;
